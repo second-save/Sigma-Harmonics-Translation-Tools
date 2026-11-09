@@ -1,0 +1,10 @@
+File,Type,Offset,Index,Japanese,English,Source
+ID04025,Robust,0x6892,,fただ１つ,f Just one,dialogue_story.csv
+ID04025,Robust,0x68CC,,f何これ？！,f What is this?!,dialogue_story.csv
+ID04030,Robust,0x1F6A,,fただ１つ,f Just one,dialogue_story.csv
+ID04030,Robust,0x3F6C,,fただ１つ,f Just one,dialogue_story.csv
+ID04030,Robust,0x3FA6,,f何これ？！,f What is this?!,dialogue_story.csv
+ID04030,Robust,0x5F6E,,fただ１つ,f Just one,dialogue_story.csv
+ID04030,Robust,0x5FA8,,f何これ？！,f What is this?!,dialogue_story.csv
+ID04269,Table,0x01D4,10,褀,Sleeves,dialogue_story.csv
+ID04887,Robust,0x07E3,,j.はどれ\n,Which one is j.?\n,tutorials.csv

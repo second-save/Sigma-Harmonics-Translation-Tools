@@ -1,0 +1,70 @@
+[
+  {
+    "off": 568544,
+    "name": "FUN_0208b4e0",
+    "score": 4,
+    "strings": [
+      "7102302:Can not add callback function any more.",
+      "E2006073175:Same packet has already been on the queue.",
+      "2007012921:Failed to enter critical section.",
+      "012922:Failed to leave critical section.",
+      "derCpk",
+      "FsReaderCpk",
+      "ion object.",
+      "ile is opened before CPK file is mounted.",
+      "101:Invalidate file ID.",
+      " not found in CPK file \"%s\".",
+      "erface is available only on memory file system.",
+      "system."
+    ],
+    "code": "\nundefined8\nFUN_0208b4e0(undefined4 param_1,int param_2,int param_3,int param_4,int param_5,int param_6,\n            int param_7)\n\n{\n  int iVar1;\n  uint uVar2;\n  int iVar3;\n  int iVar4;\n  int iVar5;\n  int iVar6;\n  \n  if (param_2 == 0) {\n    FUN_0208eb48(0,DAT_0208b78c);\n    return 0xffffffffffffffff;\n  }\n  if (param_4 < 0) {\n    FUN_0208eb60(0,DAT_0208b790);\n    return 0xfffffffffffffffe;\n  }\n  if (param_5 == 0) {\n    FUN_0208eb48(0,DAT_0208b794);\n    return 0xfffffffffffffffd;\n  }\n  if (param_7 < 0) {\n    FUN_0208eb60(0,DAT_0208b798,param_6);\n    return 0xfffffffffffffffc;\n  }\n  if ((param_6 < 0x200) ||\n     (uVar2 = param_3 >> 0x1f, (param_3 * 0x8000000 + uVar2 >> 0x1b | uVar2 << 5) != uVar2)) {\n    iVar3 = FUN_020adaec(param_2,param_3,0);\n    if (iVar3 == 0) {\n      FUN_0208eb60(0,DAT_0208b79c,param_3);\n      iVar3 = 0;\n    }\n    else {\n      iVar5 = FUN_020adadc(param_2,param_5,param_6);\n      iVar3 = param_6;\n      if (iVar5 < 0) {\n        FUN_0208eb60(0,DAT_0208b7a0,iVar5);\n        iVar3 = iVar5;\n      }\n    }\n  }\n  else {\n    iVar5 = param_6;\n    if ((((param_3 * 0x800000 + uVar2 >> 0x17 | uVar2 << 9) != uVar2) ||\n        (uVar2 = param_6 >> 0x1f, (param_6 * 0x800000 + uVar2 >> 0x17 | uVar2 << 9) != uVar2)) &&\n       (iVar6 = ((int)(param_3 + 0x1ff + ((uint)(param_3 + 0x1ff >> 8) >> 0x17)) >> 9) * 0x200 -\n                param_3, iVar6 != 0)) {\n      iVar3 = FUN_020adaec(param_2,param_3,0);\n      if (iVar3 == 0) {\n        FUN_0208eb60(0,DAT_0208b7a4,param_3);\n        iVar3 = 0;\n      }\n      else {\n        iVar5 = FUN_020adadc(param_2,param_5,iVar6);\n        iVar3 = iVar6;\n        if (iVar5 < 0) {\n          FUN_0208eb60(0,DAT_0208b7a8,iVar5);\n          iVar3 = iVar5;\n        }\n      }\n      if (iVar3 < 0) goto LAB_0208b774;\n      param_3 = param_3 + iVar6;\n      iVar5 = param_6 - iVar6;\n      param_5 = param_5 + iVar6;\n    }\n    iVar1 = (int)(iVar5 + ((uint)(iVar5 >> 8) >> 0x17)) >> 9;\n    iVar6 = iVar1 * 0x200;\n    if (iVar6 != 0) {\n      iVar3 = FUN_020adaec(param_2,param_3,0);\n      if (iVar3 == 0) {\n        FUN_0208eb60(0,DAT_0208b7ac,param_3);\n        iVar3 = 0;\n      }\n      else {\n        iVar4 = FUN_020adadc(param_2,param_5,iVar6);\n        iVar3 = iVar6;\n        if (iVar4 < 0) {\n          FUN_0208eb60(0,DAT_0208b7b0,iVar4);\n          iVar3 = iVar4;\n        }\n      }\n      if (iVar3 < 0) goto LAB_0208b774;\n    }\n    iVar3 = iVar5 + iVar1 * -0x200;\n    if (0 < iVar3) {\n      iVar5 = FUN_020adaec(param_2,param_3 + iVar6,0);\n      if (iVar5 == 0) {\n        FUN_0208eb60(0,DAT_0208b7b4,param_3 + iVar6);\n        iVar3 = 0;\n      }\n      else {\n        iVar5 = FUN_020adadc(param_2,param_5 + iVar6,iVar3);\n        if (iVar5 < 0) {\n          FUN_0208eb60(0,DAT_0208b7b8,iVar5);\n          iVar3 = iVar5;\n        }\n      }\n      if (iVar3 < 0) goto LAB_0208b774;\n    }\n    iVar3 = param_6;\n  }\nLAB_0208b774:\n  if (iVar3 < 0) {\n    iVar3 = -5;\n    iVar5 = -1;\n  }\n  else {\n    iVar5 = iVar3 >> 0x1f;\n  }\n  return CONCAT44(iVar5,iVar3);\n}\n\n"
+  },
+  {
+    "off": 553464,
+    "name": "FUN_020879f8",
+    "score": 3,
+    "strings": [
+      "240:CreateReader function has been executed before CPK file is mounted."
+    ],
+    "code": "\nundefined4 * FUN_020879f8(undefined4 *param_1)\n\n{\n  *param_1 = DAT_02087a34;\n  param_1[1] = 0;\n  param_1[2] = 0;\n  FUN_020b1e24(param_1 + 3,0,0x100);\n  param_1[0x43] = 0;\n  param_1[0x44] = 0;\n  return param_1;\n}\n\n"
+  },
+  {
+    "off": 570340,
+    "name": "FUN_0208bbe4",
+    "score": 3,
+    "strings": [
+      "14CriFsReaderCpk",
+      "000:m_rtv is null."
+    ],
+    "code": "\nundefined4 FUN_0208bbe4(int param_1,undefined4 param_2,undefined4 param_3,int param_4)\n\n{\n  int iVar1;\n  int local_10;\n  \n  local_10 = param_4;\n  iVar1 = FUN_02090a18(param_2,&local_10);\n  *(int *)(param_1 + 0x1bc) = iVar1;\n  if ((iVar1 != 0) && (local_10 == 0)) {\n    iVar1 = FUN_0208baf4(DAT_0208bc6c);\n    *(int *)(param_1 + 0x1c8) = iVar1;\n    if (iVar1 == 0) {\n      FUN_0208eb48(0,DAT_0208bc70);\n      FUN_0208bce4(param_1);\n      return 0;\n    }\n    *(undefined4 *)(param_1 + 0x1b8) = param_2;\n    return 1;\n  }\n  FUN_0208eb48(0,DAT_0208bc68);\n  FUN_0208bce4(param_1);\n  return 0;\n}\n\n"
+  },
+  {
+    "off": 554756,
+    "name": "FUN_02087f04",
+    "score": 2,
+    "strings": [
+      "CriCpkCore"
+    ],
+    "code": "\nvoid FUN_02087f04(undefined4 param_1,undefined4 param_2,int param_3,undefined4 param_4,int param_5)\n\n{\n  if (param_5 < param_3) {\n    FUN_0208eb48(0,DAT_02087f40);\n    FUN_0208807c(param_1,0xffffffff);\n    return;\n  }\n  FUN_020b553c(param_4);\n  return;\n}\n\n"
+  },
+  {
+    "off": 558012,
+    "name": "FUN_02088bbc",
+    "score": 2,
+    "strings": [
+      "erCpkCommon",
+      "12CriFsManager"
+    ],
+    "code": "\n/* WARNING: Restarted to delay deadcode elimination for space: stack */\n\nvoid FUN_02088bbc(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)\n\n{\n  undefined4 uVar1;\n  uint uVar2;\n  int *piVar3;\n  int iVar4;\n  undefined1 *puVar5;\n  int local_128;\n  uint local_124;\n  uint local_120;\n  undefined4 local_11c;\n  undefined4 local_118;\n  undefined1 local_114 [256];\n  undefined4 uStack_14;\n  \n  puVar5 = local_114;\n  iVar4 = 0x40;\n  uStack_14 = param_4;\n  do {\n    *puVar5 = 0;\n    puVar5[1] = 0;\n    puVar5[2] = 0;\n    puVar5[3] = 0;\n    puVar5 = puVar5 + 4;\n    iVar4 = iVar4 + -1;\n  } while (iVar4 != 0);\n  iVar4 = (**(code **)(**(int **)(param_1 + 0x24) + 0x38))(*(int **)(param_1 + 0x24),DAT_02088e54);\n  if (iVar4 != 2) {\n    FUN_0208eb48(0,DAT_02088e58);\n    FUN_02089654(param_1,0xffffffff);\n    return;\n  }\n  uVar1 = FUN_02086ee4(*(undefined4 *)(param_1 + 0x24));\n  if (*(int *)(param_1 + 0x24) == 0) {\n    FUN_020b5654(local_114,param_2);\n  }\n  else {\n    FUN_02086444(*(int *)(param_1 + 0x24),param_2,local_114,0x100);\n  }\n  uVar2 = FUN_02088b6c(local_114);\n  if (-1 < (int)uVar2) {\n    iVar4 = FUN_0208ada8(uVar1,&local_124,uVar2 & 0xffff);\n    if (iVar4 == 1) {\n      uVar1 = (**(code **)(**(int **)(param_1 + 0x24) + 0x48))\n                        (*(int **)(param_1 + 0x24),DAT_02088e54);\n      (**(code **)(**(int **)(param_1 + 0x28) + 0x14))(*(int **)(param_1 + 0x28),uVar1,&local_128);\n      if (local_128 == 0) {\n        (**(code **)(**(int **)(param_1 + 0x28) + 0x50))\n                  (*(int **)(param_1 + 0x28),local_11c,local_118,local_124);\n        (**(code **)(**(int **)(param_1 + 0x28) + 4))\n                  (*(int **)(param_1 + 0x28),*(undefined4 *)(param_1 + 0x18),DAT_02088e54);\n        *(uint *)(param_1 + 0x2c) = local_120;\n        *(uint *)(param_1 + 0x38) = (uint)(local_124 < local_120);\n        *(uint *)(param_1 + 0x30) = local_124;\n        return;\n      }\n    }\n    FUN_0208eb48(0,DAT_02088e5c);\n    FUN_02089654(param_1,0xffffffff);\n    return;\n  }\n  iVar4 = FUN_0208acf8(uVar1,&local_124,local_114);\n  piVar3 = *(int **)(param_1 + 0x24);\n  if (iVar4 != 1) {\n    uVar1 = (**(code **)(*piVar3 + 0x48))(piVar3,DAT_02088e54);\n    FUN_0208eb74(0,DAT_02088e60,param_2,uVar1);\n    FUN_02089654(param_1,0xffffffff);\n    return;\n  }\n  uVar1 = (**(code **)(*piVar3 + 0x48))(piVar3,DAT_02088e54);\n  (**(code **)(**(int **)(param_1 + 0x28) + 0x14))(*(int **)(param_1 + 0x28),uVar1,&local_128);\n  if (local_128 == 0) {\n    (**(code **)(**(int **)(param_1 + 0x28) + 0x50))\n              (*(int **)(param_1 + 0x28),local_11c,local_118,local_124);\n    (**(code **)(**(int **)(param_1 + 0x28) + 4))\n              (*(int **)(param_1 + 0x28),*(undefined4 *)(param_1 + 0x18),DAT_02088e54);\n    *(uint *)(param_1 + 0x2c) = local_120;\n    *(uint *)(param_1 + 0x38) = (uint)(local_124 < local_120);\n    *(uint *)(param_1 + 0x30) = local_124;\n    return;\n  }\n  return;\n}\n\n"
+  },
+  {
+    "off": 589860,
+    "name": "FUN_02090824",
+    "score": 2,
+    "strings": [
+      "6112002:GetFileSize function has been called before file opened.",
+      " has been called before file opened."
+    ],
+    "code": "\nvoid FUN_02090824(undefined4 *param_1,uint param_2,undefined4 param_3,undefined4 param_4)\n\n{\n  if (3 < param_2) {\n    FUN_0208eb48(0,DAT_02090888,param_3,param_4,param_4);\n    return;\n  }\n  if (param_1[param_2 * 2 + 0xb] == 0) {\n    FUN_0208eb48(0,DAT_0209088c,param_3,param_4,param_4);\n    return;\n  }\n  FUN_0208defc(*param_1);\n  param_1[param_2 * 2 + 10] = 0xffffffff;\n  param_1[param_2 * 2 + 0xb] = 0;\n  return;\n}\n\n"
+  }
+]

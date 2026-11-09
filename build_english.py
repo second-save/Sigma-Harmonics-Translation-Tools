@@ -25,6 +25,7 @@ import re
 import struct
 import sys
 from collections import Counter
+from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -700,6 +701,66 @@ def main():
                     print(f"    WARNING: ID{t:05d}#{i} {x!r}: {wn} px > {MENU_MAX_PX}")
                 elif wn > wo:
                     print(f"    note: ID{t:05d}#{i} {x!r} is {wn} px (Japanese was {wo} px)")
+
+    # ── Graphics ─────────────────────────────────────────────────────────────
+    print("Graphics:")
+    import json
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "graphics_tools"))
+    import texedit, scredit, sprite, tex, gfx  # noqa: E402
+
+    # Textures (font/textures.json)
+    tex_recipes = {}
+    tex_path = os.path.join("graphics", "textures.json")
+    if os.path.exists(tex_path):
+        tex_recipes = json.load(open(tex_path, encoding="utf-8"))
+    for tid, recipe in tex_recipes.items():
+        fid = int(tid)
+        old = read_file(fid)
+        try:
+            _, new = texedit.apply(tid, recipe, old)
+            for t in _find_twin_ids({fid: old}, fid, table):
+                replacements[t] = (new, len(new))
+            print(f"    texture ID{fid:05d}")
+        except Exception as ex:
+            print(f"    WARNING texture ID{fid:05d}: {ex}")
+
+    # Screens (font/screens*.json)
+    screen_recipes = {}
+    for p in sorted(Path("graphics").glob("screens*.json")):
+        d = json.load(open(p, encoding="utf-8"))
+        screen_recipes.update(d)
+    for sid, recipe in screen_recipes.items():
+        n = int(sid)
+        try:
+            old_g = read_file(n)
+            old_p = read_file(n + 1)
+            old_s = read_file(n + 2)
+            _, new_g, new_s = scredit.apply(old_g, old_p, old_s, recipe)
+            for t in _find_twin_ids({n: old_g}, n, table):
+                replacements[t] = (new_g, len(new_g))
+            for t in _find_twin_ids({n + 2: old_s}, n + 2, table):
+                replacements[t] = (new_s, len(new_s))
+            print(f"    screen ID{n:05d}")
+        except Exception as ex:
+            print(f"    WARNING screen ID{n:05d}: {ex}")
+
+    # Sprites (font/sprites.json)
+    sprite_recipes = {}
+    sprite_path = os.path.join("graphics", "sprites.json")
+    if os.path.exists(sprite_path):
+        sprite_recipes = json.load(open(sprite_path, encoding="utf-8"))
+    for sid, recipe in sprite_recipes.items():
+        n = int(sid)
+        try:
+            old_e = read_file(n - 1)
+            old_g = read_file(n)
+            old_p = read_file(n + 1)
+            new_g = sprite.apply(old_e, old_g, old_p, recipe)
+            for t in _find_twin_ids({n: old_g}, n, table):
+                replacements[t] = (new_g, len(new_g))
+            print(f"    sprite ID{n:05d}")
+        except Exception as ex:
+            print(f"    WARNING sprite ID{n:05d}: {ex}")
 
     # ── Rebuild CPK and ROM ─────────────────────────────────────────────────
     print("Rebuilding CPK...")
