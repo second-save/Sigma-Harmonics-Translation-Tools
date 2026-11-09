@@ -1,0 +1,12 @@
+Skipped tables (too large for slot or compression failure):
+ID03976 (slot too small)
+ID03978 (slot too small)
+ID03984 (slot too small)
+ID03988 (slot too small)
+ID03996 (slot too small)
+ID03998 (slot too small)
+ID04000 (slot too small)
+ID04002 (table too large)
+ID04006 (table too large)
+ID04008 (slot too small)
+... and 137 more
