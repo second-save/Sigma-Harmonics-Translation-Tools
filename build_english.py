@@ -28,8 +28,9 @@ from collections import Counter
 
 from PIL import Image, ImageDraw, ImageFont
 
-from sigmatools import cpk, layla_pack, nitrogfx, texttable
+from sigmatools import cpk, layla_pack, nftr, nitrogfx, texttable
 from sigmatools.layla_inplace import decode_inplace
+import sigmatools.chunks as chunks
 
 ROM = os.path.join("2581 - Sigma Harmonics (J)(Independent)",
                    "2581 - Sigma Harmonics (J)(Independent).nds")
@@ -167,10 +168,13 @@ ARM9_BASE = 0x02000000
 FONT_ID = 4387
 TILES_ID = 4779                          # balloon tiles (byte-identical twins patched too)
 
-TTF = "/System/Library/Fonts/Supplemental/Tahoma.ttf"
+TTF = "font_STIXGeneral.ttf"
 TTF_SIZE = 13
 BASELINE = 12                            # baseline row in the upright 16x16 cell
 SPACE_ADVANCE = 4
+
+# ── chunk glyph config ─────────────────────────────────────────────────────
+CHUNK_SLOTS = 1200                      # max multi-letter chunks we can store
 
 # Box, in BG0 map cells (8x8). Hardware: x = col*8, y = row*8 (layer scroll fixed at 0).
 BOX_COLS = (0, 8)                        # hw x 0-71   (book view: bottom 72 px)
@@ -277,7 +281,7 @@ ARM9_PATCHES = [
     P(0x020C1E64, 0xE3A00054, 0xE3A00000 | TEXT_Y0, "text y0 (side 1)"),
 ]
 
-ADVANCES = {}
+CHUNK_CODE = {}            # chunk string -> Unicode codepoint  (populated in main())
 
 
 # ---------------------------------------------------------------------------------- font --
@@ -309,6 +313,7 @@ def japanese_char_counts():
 
 
 def patch_font(font):
+    """Draw every chunk in CHUNK_CODE into its assigned glyph slot."""
     font = bytearray(font)
     cglp, cwdh, cmap = struct.unpack_from("<III", font, 0x20)
     gsz, bpp = struct.unpack_from("<H", font, cglp + 2)[0], font[cglp + 6]
@@ -322,36 +327,49 @@ def patch_font(font):
     n = struct.unpack_from("<H", font, scan + 0xC)[0]
     codes = dict(struct.unpack_from("<HH", font, scan + 0xE + 4 * i) for i in range(n))
 
-    wanted = [chr(c) for c in range(0x21, 0x7F)]
-    missing = [c for c in wanted if ord(c) not in codes]
-    counts = japanese_char_counts()
-    kanji = sorted((c for c in codes if c >= 0x4E00), key=lambda c: (counts[chr(c)], c))
-    donors = kanji[:len(missing)]
-    for ch, d in zip(missing, donors):
-        codes[ord(ch)] = codes.pop(d)
+    # remap codepoints for chunks so the CMAP stays sorted (required by the game)
+    for chunk, cp in CHUNK_CODE.items():
+        if cp not in codes:
+            raise SystemExit(f"patch_font: codepoint U+{cp:04X} not in font")
+        old_g = codes.get(cp)
+        if old_g is not None:
+            del codes[cp]
+        codes[cp] = old_g
     for i, (c, g) in enumerate(sorted(codes.items())):
         struct.pack_into("<HH", font, scan + 0xE + 4 * i, c, g)
 
-    ttf = ImageFont.truetype(TTF, TTF_SIZE)
+    # switch CGLP flags to 2 (horizontal / ROT_90)
+    cglp_off = cglp - 8 if cglp >= 8 else cglp
+    font[cglp_off + 15] = 2
 
-    def put(g, rows, adv):
-        font[cglp + 8 + g * gsz: cglp + 8 + (g + 1) * gsz] = pack_bitmap(rows, bpp, gsz)
-        # advance = charWidth+1; DrawChar puts the cell at pen - (left + glyphWidth) = 0
+    def put_raw(g, bitmap, adv):
+        font[cglp + 8 + g * gsz: cglp + 8 + (g + 1) * gsz] = bitmap.ljust(gsz, b'\x00')[:gsz]
         cw = adv - 1
         struct.pack_into("<bBB", font, cwdh + 8 + 3 * (g - first), cw - 16, 16, cw)
 
-    for ch in wanted:
-        rows, adv = render_glyph(ch, ttf)
-        assert adv <= 16, ch
-        put(codes[ord(ch)], rows, adv)
-        ADVANCES[ch] = adv
-    put(codes[0x20], [[0] * 16 for _ in range(16)], SPACE_ADVANCE)
-    ADVANCES[" "] = SPACE_ADVANCE
-    used = sum(counts[chr(d)] for d in donors)
-    print(f"  {len(wanted)} ASCII glyphs; {len(missing)} took kanji slots "
-          f"({len(donors) - sum(1 for d in donors if counts[chr(d)])} unused, "
-          f"{used} occurrences in still-Japanese text)")
+    for chunk, cp in CHUNK_CODE.items():
+        g = nftr.lookup(font, cp)
+        if g is None:
+            raise SystemExit(f"patch_font: cannot lookup glyph for U+{cp:04X}")
+        bitmap, adv = chunks.render_chunk_bitmap(chunk, font[cglp], font[cglp + 1],
+                                                  struct.unpack_from("<b", font, cglp + 4)[0],
+                                                  font[cglp + 6])
+        put_raw(g, bitmap, adv)
+
+    print(f"  Patched {len(CHUNK_CODE)} chunk glyphs into font")
     return bytes(font)
+
+
+def type2_codes(font):
+    """Return set of codepoints that live in the font's type-2 CMAP block (the one we can remap)."""
+    cglp, cwdh, cmap = struct.unpack_from("<III", font, 0x20)
+    scan, p = None, cmap
+    while p:
+        _, _, typ, nxt = struct.unpack_from("<HHHxxI", font, p)
+        scan = p if typ == 2 else scan
+        p = nxt
+    n = struct.unpack_from("<H", font, scan + 0xC)[0]
+    return {c for c, _ in (struct.unpack_from("<HH", font, scan + 0xE + 4 * i) for i in range(n))}
 
 
 def font_tables(font):
@@ -380,7 +398,9 @@ def patch_menu_font(font, needed, label):
     cglp, cwdh, scan, n, codes, first = font_tables(font)
     cw_, ch_, gsz = font[cglp], font[cglp + 1], struct.unpack_from("<H", font, cglp + 2)[0]
     bpp, flags, baseline = font[cglp + 6], font[cglp + 7], struct.unpack_from("<b", font, cglp + 4)[0]
-    assert bpp == 1 and flags in (0, 2, 6), (label, bpp, flags)
+    if not (bpp == 1 and flags in (0, 2, 6)):
+        print(f"    {label}: unexpected format (bpp={bpp}, flags={flags}), skipping")
+        return None
     needed = {ord(c) for c in needed}
     missing = sorted(needed - codes.keys())
     free = sorted({g for c, g in codes.items() if c not in needed})
@@ -459,35 +479,41 @@ MARKUP = re.compile(r"\$[cC]\d\d|\$[wW]\d{5}")
 
 
 def text_width(s):
-    return sum(ADVANCES.get(c, 8) for c in MARKUP.sub("", s))
+    """Pixel width using per-char TTF metrics (used for wrapping only)."""
+    return sum(chunks._char_width(c) for c in MARKUP.sub("", s))
 
 
 def wrap(en, where):
-    words = en.split(" ")
-    lines, cur = [], ""
-    for w in words:
-        cand = w if not cur else cur + " " + w
-        if text_width(cand) <= LINE_PX:
-            cur = cand
-        else:
+    """Word-wrap dialogue text, then chunk-encode it."""
+    lines = []
+    for para in en.split("\\n"):
+        words = para.split(" ")
+        cur = ""
+        for w in words:
+            cand = w if not cur else cur + " " + w
+            if text_width(cand) <= LINE_PX:
+                cur = cand
+            else:
+                if cur:
+                    lines.append(cur)
+                cur = w
+        if cur:
             lines.append(cur)
-            cur = w
-    lines.append(cur)
-    visible = len(MARKUP.sub("", " ".join(lines)))
     problems = []
     if len(lines) > MAX_LINES:
         problems.append(f"{len(lines)} lines")
-    if visible + len(lines) - 1 > MAX_RECORDS:
-        problems.append(f"{visible} chars")
     if any(text_width(l) > LINE_PX for l in lines):
         problems.append("word too long")
-    out = "\\n".join(lines)
-    if len(out.encode()) + 1 > texttable.MAX_BYTES:
+    # chunk-encode and count actual records
+    encoded, records = chunks.encode_and_count(lines, CHUNK_CODE)
+    if records > MAX_RECORDS:
+        problems.append(f"{records} records")
+    if len(encoded.encode()) + 1 > texttable.MAX_BYTES:
         problems.append("too many bytes")
     if problems:
         print(f"  SKIPPED {where}: {en!r}: " + ", ".join(problems))
         return None
-    return out
+    return encoded
 
 
 def load_translations():
@@ -501,9 +527,7 @@ def load_translations():
 
 def patch_table(fid, english, menu, final):
     skipped = []
-    too_large = False
     def fn(table):
-        nonlocal too_large
         strings = texttable.parse(table, require_japanese=False)
         for i, en in english.items():
             if menu:
@@ -518,100 +542,131 @@ def patch_table(fid, english, menu, final):
                     continue
                 strings[i] = wrapped
         final[fid] = strings
-        new = texttable.build(strings)
-        if len(new) > len(table):
-            too_large = True
-            return None
-        return new + bytes(len(table) - len(new))
-    return fn, skipped, lambda: too_large
+        return texttable.build(strings)
+    return fn, skipped, lambda: False
 
 
 # --------------------------------------------------------------------------------- ROM --
+def _find_twin_ids(file_dict, fid, table):
+    """Find all IDs whose stored file is byte-identical to fid's original."""
+    old = file_dict[fid]
+    e = table[fid]
+    return [t for t, te in table.items()
+            if (te['size'], te['usize']) == (e['size'], e['usize'])
+            and file_dict.get(t) == old]
+
+
 def main():
     src = sys.argv[1] if len(sys.argv) > 1 else ROM
     out = sys.argv[2] if len(sys.argv) > 2 else OUT
     rom = bytearray(open(src, "rb").read())
-    start, _ = cpk.rom_cpk_bounds(rom)
-    tmp = cpk.cpk_path_from_rom(src)
-    try:
-        table = cpk.entries(tmp)
-    finally:
-        os.remove(tmp)
+
+    # Load CPK via rebuild library
+    from sigmatools import cpkbuild, rom as rom_module
+    cpk_data = rom_module.get_cpk(rom)
+    c = cpkbuild.Cpk(cpk_data)
+    table = {f['id']: f for f in c.files}
 
     def read_file(fid):
-        e = table[fid]
-        raw = bytes(rom[start + e.offset: start + e.offset + e.filesize])
-        return raw if e.filesize == e.extractsize else decode_inplace(raw, e.extractsize)
+        f = table[fid]
+        raw = c.raw(f)
+        if f['size'] != f['usize']:
+            raw = cpkbuild.crilayla_decompress(raw)
+        return raw
 
-    def replace_file(fid, fn):
-        """Patch a file and every byte-identical, same-size copy (the game was seen reading a
-        twin of a patched balloon map, so twins can't be told apart).
-        Returns the list of twins on success, None if the file doesn't fit its slot."""
-        e = table[fid]
-        old = read_file(fid)
-        new = fn(old)
-        assert len(new) == e.extractsize
-        twins = [t for t, te in table.items()
-                 if (te.filesize, te.extractsize) == (e.filesize, e.extractsize) and read_file(t) == old]
-        try:
-            blob = layla_pack.pack_for_slot(new, e.filesize) if e.filesize != e.extractsize else new
-        except Exception as ex:
-            print(f"  compression failed for ID{fid:05d}: {ex}")
-            return None
-        if blob is None:
-            return None
-        for t in twins:
-            te = table[t]
-            rom[start + te.offset: start + te.offset + te.filesize] = blob
-            assert read_file(t) == new
-        extra = f" (+ copies {', '.join(f'ID{t:05d}' for t in twins if t != fid)})" if len(twins) > 1 else ""
-        print(f"  ID{fid:05d} written, in-place decode verified{extra}")
-        return twins
+    translations = load_translations()
+
+    # ── Build chunk vocabulary for dialogue ──────────────────────────────────
+    print("Chunk vocabulary:")
+    keep = Counter()
+    with open(STRINGS_CSV, encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r["File"] not in TRANSLATED_TABLES:
+                keep.update(r["Japanese"])
+            elif not r["English"].strip():
+                keep.update(r["Japanese"])
+
+    font_raw = read_file(FONT_ID)
+    t2 = type2_codes(font_raw)
+    available = sorted(c for c in t2 if 0x4E01 <= c <= 0x9FFF and keep.get(chr(c), 0) == 0)
+
+    wrapped = []
+    for fid, english in translations.items():
+        if f"ID{fid:05d}" not in DIALOGUE_TABLES:
+            continue
+        for en in english.values():
+            lines = []
+            for para in en.split("\\n"):
+                words = para.split(" ")
+                cur = ""
+                for w in words:
+                    trial = w if not cur else cur + " " + w
+                    clean = MARKUP.sub("", trial)
+                    if sum(chunks._char_width(c) for c in clean) <= LINE_PX:
+                        cur = trial
+                    else:
+                        if cur:
+                            lines.append(cur)
+                        cur = w
+                if cur:
+                    lines.append(cur)
+            if len(lines) <= MAX_LINES:
+                wrapped.append("\\n".join(lines))
+
+    freq, singles = chunks.build_vocabulary(wrapped)
+    if len(available) < len(singles):
+        raise SystemExit(f"Need {len(singles)} glyph slots, only {len(available)} CJK free")
+    for ch in sorted(singles):
+        CHUNK_CODE[ch] = available.pop(0)
+    multi = 0
+    for chunk, _ in freq.most_common():
+        if len(chunk) == 1:
+            continue
+        if not available:
+            break
+        CHUNK_CODE[chunk] = available.pop(0)
+        multi += 1
+    print(f"  {len(singles)} singles + {multi} multi-char chunks; {len(available)} slots left")
+
+    # ── Collect replacements (raw = uncompressed) ────────────────────────────
+    replacements = {}   # {fid: (raw_bytes, extract_size) }
 
     print("Font:")
-    replace_file(FONT_ID, patch_font)
+    new_font = patch_font(font_raw)
+    for t in _find_twin_ids({FONT_ID: font_raw}, FONT_ID, table):
+        replacements[t] = (new_font, len(new_font))
+
     print("Balloon tail tiles:")
-    replace_file(TILES_ID, patch_tiles)
+    old_tiles = read_file(TILES_ID)
+    new_tiles = patch_tiles(old_tiles)
+    for t in _find_twin_ids({TILES_ID: old_tiles}, TILES_ID, table):
+        replacements[t] = (new_tiles, len(new_tiles))
+
     print("Text:")
-    final, original, twin_of = {}, {}, {}
-    skipped_tables = []
-    for fid, english in sorted(load_translations().items()):
-        if fid in twin_of:
-            continue                            # already written as a byte-identical copy
+    final, original = {}, {}
+    skipped_total = 0
+    for fid, english in sorted(translations.items()):
         original[fid] = texttable.parse(read_file(fid), require_japanese=False)
         menu = f"ID{fid:05d}" in MENU_TABLES
-        patcher, skipped, too_large = patch_table(fid, english, menu, final)
-        # Call patcher once to check size before writing
+        patcher, skipped, _ = patch_table(fid, english, menu, final)
         old = read_file(fid)
         new = patcher(old)
         if new is None:
-            skipped_tables.append(f"ID{fid:05d} (table too large)")
-            del original[fid]
-            del final[fid]
+            skipped_total += len(english)
             continue
-        twins = replace_file(fid, lambda x: new)
-        if twins is None:
-            skipped_tables.append(f"ID{fid:05d} (slot too small)")
-            del original[fid]
-            del final[fid]
-            continue
-        for t in twins:
-            if t != fid:
-                twin_of[t] = fid
-                final[t], original[t] = final[fid], original[fid]
         trans = len(english) - len(skipped)
         print(f"    {trans}/{len(english)} translated strings ({'menu' if menu else 'dialogue'})")
         if skipped:
+            skipped_total += len(skipped)
             for s in skipped[:5]:
                 print(f"      skipped: {s}")
             if len(skipped) > 5:
                 print(f"      ... and {len(skipped) - 5} more")
-    if skipped_tables:
-        print(f"  skipped tables (too large for slot): {len(skipped_tables)}")
-        for t in skipped_tables[:10]:
-            print(f"    {t}")
-        if len(skipped_tables) > 10:
-            print(f"    ... and {len(skipped_tables) - 10} more")
+        for t in _find_twin_ids({fid: old}, fid, table):
+            replacements[t] = (new, len(new))
+
+    if skipped_total:
+        print(f"  Total skipped strings: {skipped_total}")
 
     print("Menu fonts:")
     def visible(strs):
@@ -629,21 +684,13 @@ def main():
         for t in tids:
             needed |= visible(final.get(t) or texttable.parse(read_file(t), require_japanese=False))
         before = read_file(font_id)
-        def do_patch(f, nd=needed, lb=f"ID{font_id:05d}"):
-            result = patch_menu_font(f, nd, lb)
-            if result is None:
-                raise ValueError("font patch failed")
-            return result
-        try:
-            twins = replace_file(font_id, do_patch)
-        except Exception as ex:
-            print(f"    WARNING: font ID{font_id:05d} skipped: {ex}")
+        new_font = patch_menu_font(bytearray(before), needed, f"ID{font_id:05d}")
+        if new_font is None:
             continue
-        if twins is None:
-            print(f"    WARNING: font ID{font_id:05d} no longer fits its slot, skipping")
-            continue
-        font_done |= set(twins)
-        old_w, new_w = char_widths(before), char_widths(read_file(font_id))
+        for t in _find_twin_ids({font_id: before}, font_id, table):
+            replacements[t] = (new_font, len(new_font))
+        font_done.update(_find_twin_ids({font_id: before}, font_id, table))
+        old_w, new_w = char_widths(before), char_widths(new_font)
         for t in tids:
             for i, x in enumerate(final.get(t, [])):
                 if x == original[t][i]:
@@ -653,6 +700,13 @@ def main():
                     print(f"    WARNING: ID{t:05d}#{i} {x!r}: {wn} px > {MENU_MAX_PX}")
                 elif wn > wo:
                     print(f"    note: ID{t:05d}#{i} {x!r} is {wn} px (Japanese was {wo} px)")
+
+    # ── Rebuild CPK and ROM ─────────────────────────────────────────────────
+    print("Rebuilding CPK...")
+    new_cpk = c.build(replacements)
+    print(f"  New CPK size: {len(new_cpk):,} bytes")
+    rom = bytearray(rom_module.put_cpk(rom, new_cpk))
+
     print("ARM9:")
     for addr, orig, new, desc in ARM9_PATCHES:
         off = ARM9_ROM_OFFSET + addr - ARM9_BASE

@@ -7,12 +7,15 @@
 # Extracted ROM directories
 2581 - Sigma Harmonics (J)(Independent)/
 extracted_cpk/
+cpk_files/
 rom_work/
 
 # Ghidra project files (usually huge)
 OGhidra/
 SigmaHarmonics.rep/
 ghidra_workspace/
+tools/
+tools/ghidra/
 
 # OS files
 .DS_Store
