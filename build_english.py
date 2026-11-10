@@ -202,17 +202,9 @@ ARM9_PATCHES = [
     P(0x0200D924, 0xE0410000, 0xE0810000, "advance: r0 = r1 + adv"),
     P(0x0200D928, 0xE58A0010, 0xE58A0014, "advance: pen.y = r0"),
     # --- per character, FUN_0200D35C / FUN_0200CD74 ------------------------------------------
-    # Critical patches from sigma-harmonics-en dlgfont.py for horizontal text rendering
-    P(0x0200D3BC, 0xE59D0014, 0xE59D0018, "char canvas raw width = text height"),
-    P(0x0200D3C4, 0xE59D1018, 0xE59D1014, "char canvas raw height = text width"),
     P(0x0200D3E8, 0xE1A041C0, 0xE3A04002, "char canvas width = 2 tiles"),
     P(0x0200D4B8, 0xB0877000, 0xE1A00000, "no per-width x nudge (1/2)"),
     P(0x0200D4C4, 0xC0477000, 0xE1A00000, "no per-width x nudge (2/2)"),
-    P(0x0200D5AC, 0xE1A0100B, 0xE3A01008, "draw centre x: cell origin x = 8"),
-    P(0x0200D5B0, 0xE1A020A2, 0xE1A0200B, "draw centre y = advance / 2"),
-    P(0x0200D628, 0xE2860001, 0xE1A00006, "advance = glyph advance, no +1 px"),
-    P(0x0200D778, 0xE3500003, 0xE350000C, "parser: up to 12 lines (was 3)"),
-    P(0x0200D88C, 0xE7900006, 0xE3A00037, "first line: y = base - 55"),
     P(0x0200CD78, 0xE3510020, 0xE351007F, "ASCII space drawn as a proportional glyph"),
     # --- FUN_0200CE08 char length: originally ANY byte 0x50-0x5F counted as 2 bytes (meant for
     # the "\n" escape, 0x5C), so "Si" in "Sigma" became one bogus char -> memory corruption.
@@ -347,9 +339,7 @@ def patch_font(font):
     for i, (c, g) in enumerate(sorted(codes.items())):
         struct.pack_into("<HH", font, scan + 0xE + 4 * i, c, g)
 
-    # switch CGLP flags to 2 (horizontal / ROT_90)
-    cglp_off = cglp - 8 if cglp >= 8 else cglp
-    font[cglp_off + 15] = 2
+    # CGLP flags stay 3: our ARM9 layout patches assume the original glyph orientation
 
     def put_raw(g, bitmap, adv):
         font[cglp + 8 + g * gsz: cglp + 8 + (g + 1) * gsz] = bitmap.ljust(gsz, b'\x00')[:gsz]
@@ -361,8 +351,7 @@ def patch_font(font):
         if g is None:
             raise SystemExit(f"patch_font: cannot lookup glyph for U+{cp:04X}")
         bitmap, adv = chunks.render_chunk_bitmap(chunk, font[cglp], font[cglp + 1],
-                                                  struct.unpack_from("<b", font, cglp + 4)[0],
-                                                  font[cglp + 6])
+                                                  BASELINE, font[cglp + 6])
         put_raw(g, bitmap, adv)
 
     print(f"  Patched {len(CHUNK_CODE)} chunk glyphs into font")
