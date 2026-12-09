@@ -924,7 +924,7 @@ ID03976,919,ニンギョ\n～にんぎょ,Ningyo,
 ID03976,920,時の狭間に隠された\n謎の式札の１枚,One of the mysterious Shiki Cards hidden in the Rift of Time.,
 ID03976,921,黒上の館に伝わる\n人魚伝説が独り立ちし\n神霊化した,"The mermaid legend of the Kurogami Mansion, now a Divine Spirit itself.",
 ID03976,922,月弓シグマ\n～つきゆみしぐま,Sigma Tsukiyumi,
-ID03976,923,ベースとなった人間\n《月弓音音》の名を\n使っていたシグマ,"A Sigma who used the name of her base human, <Nene Tsukiyumi>, read as ""Neon.""",
+ID03976,923,ベースとなった人間\n《月弓音音》の名を\n使っていたシグマ,"A Sigma who used the name of her base human, Nene Tsukiyumi.",
 ID03976,924,麟によって改変された\n過去で、ねねがゆうを\n助けるために行った,"In the past altered by Rin, Nene, in order to save Yuu, performed",
 ID03976,925,未来への時紡ぎから\n生まれたシグマ,"a Time Weaving into the future, and from it this Sigma was born.",
 ID03976,926,シグマという存在でさえ\n不可能な未来への\n時紡ぎという,"A Time Weaving into the future, impossible even for a Sigma:",
@@ -3169,7 +3169,7 @@ ID04066,38,ロープの先に\n何かあるわ,There's something at the end of t
 ID04066,39,後で、厨から\n調べてみよう,Let's check it from the kitchen later.,
 ID04066,40,【娯楽室の昇降機】\nの刻音を手に入れた！,Obtained the Echo [Game Room Dumbwaiter]!,
 ID04068,0,$c01ＳＰは特定の逢魔を\n倒すことで入手でき、,$c01 SP can be obtained by defeating certain demons.,migrated
-ID04068,1,$c01一定量溜めると、\n新たな神霊を降ろせる\nようになります,"When a certain amount of $c01 accumulates,\n You will be able to summon new divine spirits.",migrated
+ID04068,1,$c01一定量溜めると、\n新たな神霊を降ろせる\nようになります,Build up enough $c01 and you can call down new divine spirits.,migrated
 ID04068,2,$c01また、戦闘中に特定の\n行動をしていた場合、,"$c01 Also, if you performed a specific action during combat,",migrated
 ID04068,3,$c01得られるＳＰが\n２倍になります,$c01 The SP you receive will be doubled.,migrated
 ID04070,0,てめぇ、おいたが\n過ぎるんじゃねぇか？,"Ain't you gettin' a bit too cheeky, punk?",
@@ -4444,7 +4444,7 @@ ID04120,39,さっさと\n時の調律をしないと,We must hurry and carry out
 ID04120,40,あ、あぁ,"Ah, r-right.",
 ID04120,41,なるほどね、\n見た目だけじゃなくて、\n中身もまるで別人だな,"I see. Not just her looks--inside, she's a different person entirely.",
 ID04120,42,【神降ろしの変更】,[Changes to the divine summoning ritual],migrated
-ID04120,43,戦闘中、\n右上の「神」のボタンを\nタッチすることで、,"During combat,\n By touching the ""God"" button in the upper right corner,",migrated
+ID04120,43,戦闘中、\n右上の「神」のボタンを\nタッチすることで、,"In battle, touch the ""God"" button at the top right to...",migrated
 ID04120,44,ネオンに降ろす\n神（ネオンの姿）を,The god that descends upon neon (in the form of neon),migrated
 ID04120,45,変更することが\nできます,can be changed.,
 ID04120,46,ボタンをタッチし、\n絵柄を切り替えた\n状態で,"With the button touched and the icon switched,",
@@ -4797,7 +4797,7 @@ ID04150,10,残りのすべての式札を\n戦闘中の技として\n使用す�
 ID04150,11,また、曲の変更は、\nフィールドメニューの,Songs can also be changed from the Field menu's,
 ID04150,12,「神降」からも\n行うことができます,"""Descent"" option.",
 ID04152,0,【神降ろしの変更】,[Changes to the divine summoning ritual],migrated
-ID04152,1,戦闘中、\n右上の「神」のボタンを\nタッチすることで、,"During combat,\n By touching the ""God"" button in the upper right corner,",migrated
+ID04152,1,戦闘中、\n右上の「神」のボタンを\nタッチすることで、,"In battle, touch the ""God"" button at the top right to...",migrated
 ID04152,2,ネオンに降ろす\n神（ネオンの姿）を,The god that descends upon neon (in the form of neon),migrated
 ID04152,3,変更することが\nできます,can be changed.,
 ID04152,4,ボタンをタッチし、\n絵柄を切り替えた\n状態で,"With the button touched and the picture switched,",
@@ -5868,7 +5868,7 @@ ID04204,81,…………？,...?,
 ID04204,82,あなた……誰？,Who... are you?,
 ID04204,83,えっ？,Huh?,
 ID04204,84,？！,?!,migrated
-ID04206,0,割れた窓を抜けて、\n空高く飛んでいく\nにカメラがついてく音,"Through the broken window,\n The sound of a camera following as it flies high into the sky",migrated
+ID04206,0,割れた窓を抜けて、\n空高く飛んでいく\nにカメラがついてく音,(A camera follows the sound as it flies out the broken window into the sky.),migrated
 ID04208,0,なんだ、いないのか,"Oh, he's not here?",migrated
 ID04208,1,はやすぎたか,Was it too early?,migrated
 ID04208,2,……,...,
@@ -8396,7 +8396,7 @@ ID04354,136,ご頭首、片腕しか\n使えない。\n故に……,"Honorable H
 ID04354,137,そうか、頭首は片腕が\n使えないから,"Oh, right, the Head can't use one of his arms, so...",
 ID04354,138,うん、両手の跡を\nくっきりと残せる\nわけがない,Yes. There's no way he could leave such clear marks of two hands.,
 ID04354,139,となれば、当然、執事が\n犯人に違いない,"Which means, naturally, the butler must be the culprit.",
-ID04354,140,執事の部屋で何か発見し、\n一連の事件の犯人だと\n確信したんだろう,She must've found something in the butler's room that convinced her he did it all.,
+ID04354,140,執事の部屋で何か発見し、\n一連の事件の犯人だと\n確信したんだろう,She found something in the butler's room and decided he was the culprit.,
 ID04354,141,うん、ユリ子さん、\n大正解ね,"Yeah, Yuriko-san got it exactly right.",
 ID04354,142,ユリユリもご明察,"Yuri-Yuri, keen insight too.",
 ID04354,143,ユリ子もなかなか\nやるじゃない,"Yuriko's pretty good, isn't she?",
@@ -9503,7 +9503,7 @@ ID04398,48,そして、千切れたツタ,And the torn vine.,
 ID04398,49,これは、ユリ子が\n２階から落とされたと\nいうことかもしれない,This may mean Yuriko was dropped from the second floor.,
 ID04398,50,更に落とした人物は\n２階からツタを\n伝って……？,And the one who pushed her went down the vine from the second floor...?,
 ID04398,51,しかし、その後、\nねねが２階に行き……,"But after that, Nene went to the second floor...",
-ID04398,52,生まれた刻音が\nその場に刻まれず\n手に入った……,The Echo that was born didn't get etched there; it came into my hands instead...,
+ID04398,52,生まれた刻音が\nその場に刻まれず\n手に入った……,The newborn Echo wasn't etched there; it came into my hands...,
 ID04398,53,こういう刻音は\n他の闇に強く\n引かれている証拠,An Echo like this is proof it's strongly drawn to another Darkness.,
 ID04398,54,これは後に生まれる\n闇に使ってみよう,Let's use it on a Darkness born later.,
 ID04398,55,……？,...?,
@@ -10158,7 +10158,7 @@ ID04418,8,推理をやめ、この状態で\n頭首と話をするのか？,Stop
 ID04418,9,推理をやめるなら、\n再度タッチしよう,"To stop reasoning, touch again.",
 ID04418,10,一番、最初の超推理で\n黒上の館に起こった\nことを、まとめた,"In my first Super Reasoning, I summed up what befell the Kurogami Mansion.",
 ID04418,11,その時に生みだした\n２つの刻音を、もう１度\n思い出してみよう,Let me recall once more the two Echoes I created then.,
-ID04418,12,これまで解き明かした\n事件の中で、正しい\n結論を導いたとき,"Among the cases I've solved so far, when I reached the correct conclusion,",
+ID04418,12,これまで解き明かした\n事件の中で、正しい\n結論を導いたとき,"When I reached the right conclusion in the cases I've solved so far,",
 ID04418,13,けして、犯人や容疑者\nにならなかった人物が\n２人いるはずだ,there should be two people who never became the culprit or a suspect.,
 ID04418,14,歴史を変革していた\n人物は、３人いたはずだ\n誰と誰と誰だ？,"There should have been three people changing history. Who, who and who?",
 ID04418,15,譲葉……\nいや、法水「麟」が\n言っていた、,"Yuzuriha... no, as ""Rin"" Housui said,",
@@ -10212,7 +10212,7 @@ ID04418,62,法水（ほうすい）か……\n「のりみず」は\n源なる�
 ID04418,63,能力の強い彼らは\nあらゆる使い人の力に\n精通するんだったな,"Being so powerful, they're versed in the powers of every Tsukaibito, as I recall.",
 ID04418,64,ねねが$c02逢魔$c00の干渉を\n受けなかったのは,The reason Nene wasn't affected by interference from the $c02Ouma$c00,
 ID04418,65,ネオン……つまり\n月弓だったから\nだろう,"was probably because she was Neon... that is, of the Tsukiyumi.",
-ID04418,66,月弓は、その身を\n神にゆだねるため\n器としてとても神聖だ,"Since the Tsukiyumi entrust their bodies to the gods, they are very sacred vessels.",
+ID04418,66,月弓は、その身を\n神にゆだねるため\n器としてとても神聖だ,"The Tsukiyumi offer their bodies to the gods, so they are sacred vessels.",
 ID04418,67,邪なる$c02逢魔$c00は\nとうてい干渉できない,The wicked $c02Ouma$c00 can't possibly interfere with them.,
 ID04418,68,ねねと麟……,Nene and Rin...,
 ID04418,69,この２人が歴史に\n大きな歪みを生んで\nしまっている……？,Have these two created a great distortion in history...?,
@@ -10264,26 +10264,26 @@ ID04420,35,探し出して、\n刻音を置こう,Let me find it and place the E
 ID04420,36,$c02連続殺人$c00は達成された,The $c02serial murders$c00 have been accomplished.,
 ID04420,37,犯人の意図を明確に\n表している刻音を\n置こう,Let me place the Echo that clearly shows the culprit's intent.,
 ID04420,38,イベント番号エラー,Event number error,
-ID04424,0,判定ミス！\n推理中のビデオを共に\nバグ報告してください,Misjudgment!\n Please report the bug along with the video of your investigation.,migrated
+ID04424,0,判定ミス！\n推理中のビデオを共に\nバグ報告してください,Judgment error!\nPlease report this bug with a video of the deduction.,migrated
 ID04424,1,推理を急ぎすぎた……,I rushed my reasoning...,
 ID04424,2,推理が破綻している？,Is the reasoning flawed?,migrated
-ID04424,3,全く関係のない刻音を\n置くのをやめなければ\n判定すらできないか…,"If I don't stop placing completely unrelated sound effects, I won't even be able to make a judgment...",migrated
+ID04424,3,全く関係のない刻音を\n置くのをやめなければ\n判定すらできないか…,"Unless I stop placing unrelated Echoes, I can't even get a judgment...",migrated
 ID04426,0,エラー\nバグ報告お願いします,Please report any errors or bugs.,migrated
 ID04426,1,刻音の置き方に\n問題があったか……？,Was there a problem with how the sound was placed...?,migrated
 ID04426,2,これは１つの結論\nしかし、完璧ではない？,"This is one conclusion, but it's not perfect, is it?",migrated
-ID04426,3,印のついた闇の\n考え方を変えれば\n違う展開が……？,Changing the way we think about the marked darkness might lead to a different outcome...?,migrated
+ID04426,3,印のついた闇の\n考え方を変えれば\n違う展開が……？,"If I rethink the marked darkness, maybe things will turn out differently...?",migrated
 ID04428,0,エラー\nバグ報告お願いします,Please report any errors or bugs.,migrated
 ID04428,1,推理が破綻している？,Is the reasoning flawed?,migrated
-ID04428,2,全く関係のない刻音を\n置くのをやめなければ\n判定すらできないか…,"If I don't stop placing completely unrelated sound effects, I won't even be able to make a judgment...",migrated
+ID04428,2,全く関係のない刻音を\n置くのをやめなければ\n判定すらできないか…,"Unless I stop placing unrelated Echoes, I can't even get a judgment...",migrated
 ID04428,3,これは１つの結論\nしかし、完璧ではない？,"This is one conclusion, but it's not perfect, is it?",migrated
-ID04428,4,印のついた闇の\n考え方を変えれば\n違う展開が……？,Changing the way we think about the marked darkness might lead to a different outcome...?,migrated
+ID04428,4,印のついた闇の\n考え方を変えれば\n違う展開が……？,"If I rethink the marked darkness, maybe things will turn out differently...?",migrated
 ID04428,5,全体を見つめなおした\n方がいいかも\nしれない？,Maybe I should take another look at the whole thing?,
 ID04428,6,結論を急ぎすぎた……\nこれでは……\n判定すらできないか…,I rushed to a conclusion... At this rate... it can't even be judged...,
 ID04430,0,エラー\nバグ報告お願いします,Please report any errors or bugs.,migrated
 ID04430,1,推理が破綻している？,Is the reasoning flawed?,migrated
-ID04430,2,闇と関係のない刻音を\n置くのをやめなければ\n判定すらできないか…,"If I don't stop placing sounds unrelated to darkness, I won't even be able to make a judgment...",migrated
+ID04430,2,闇と関係のない刻音を\n置くのをやめなければ\n判定すらできないか…,"Unless I stop placing Echoes unrelated to the darkness, no judgment...",migrated
 ID04430,3,これは１つの結論\nしかし、完璧ではない？,"This is one conclusion, but it's not perfect, is it?",migrated
-ID04430,4,印のついた闇の\n考え方を変えれば\n違う展開が……？,Changing the way we think about the marked darkness might lead to a different outcome...?,migrated
+ID04430,4,印のついた闇の\n考え方を変えれば\n違う展開が……？,"If I rethink the marked darkness, maybe things will turn out differently...?",migrated
 ID04430,5,最初の階層を\n見つめなおした方が\nいいかもしれない？,Maybe I should take another look at the first layer?,
 ID04430,6,結論を急ぎすぎた……\nこれでは……\n判定すらできないか…,I rushed to a conclusion... At this rate... it can't even be judged...,
 ID04432,0,こんにちわ\nシグマ,Hello Sigma,migrated
@@ -10470,7 +10470,7 @@ ID04490,4,$c04神様なのっす！,$c04 is a god!,migrated
 ID04490,5,おっと、,"Oops,",migrated
 ID04490,6,神霊の動きを\n止めたよ,I stopped the movement of the divine spirit.,migrated
 ID04490,7,魂の影が見つかったよ,I found the shadow of the soul.,migrated
-ID04490,8,この時間の魂の影は、\n既にすべて現れている\nようだ,"The shadow of the soul at this time,\n It seems everything has already been revealed.",migrated
+ID04490,8,この時間の魂の影は、\n既にすべて現れている\nようだ,It seems every soul shadow of this hour has already appeared.,migrated
 ID04494,0,$c02逢魔$c00！,$c02 ouma $c00 !,migrated
 ID04496,0,$c02大逢魔$c00だ！！\n来るぞ！,It's $c02 Great Demon Ogre $c00 !!\n Here it comes!,migrated
 ID04496,1,うん！\n神降ろし、行きます！！,Yeah!\n The divine summoning is about to begin!!,migrated

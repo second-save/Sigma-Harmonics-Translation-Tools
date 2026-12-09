@@ -140,6 +140,10 @@ TRANSLATED_TABLES = DIALOGUE_TABLES | MENU_TABLES
 MENU_FONTS = {
     3963: [3964],
     3965: [3966],
+    4389: [4388],                           # item/menu prompts
+    4391: [4390], 4392: [4390],            # deduction mini-game: shard names + descriptions
+    5610: [5609, 6365], 5611: [5609, 6365], 5612: [5609, 6365],   # skill names + shiki-card text (ID04985/ID05609 twin ID04726)
+    6814: [6813],                           # event/timeline titles
     4694: [4695], 4698: [4695],            # save screen prompts, hours, chapters
     4696: [4697],                           # save slot text ("No data", digits, errors)
     4699: [4700],                           # save screen location names
@@ -152,7 +156,7 @@ MENU_FONTS = {
     4718: [4719],
     4721: [4722],
     4723: [4724],
-    4725: [4726],
+    4725: [4726, 6365],
     4728: [4729],
     4731: [4732],
     4738: [4739],
@@ -389,22 +393,66 @@ def char_widths(font):
     return {chr(c): struct.unpack_from("<bBB", font, cwdh + 8 + 3 * (g - first))[2] for c, g in codes.items()}
 
 
+def grow_font(font, extra, pairs):
+    """Rebuild an NFTR with `extra` blank glyphs appended (CGLP + CWDH) and its type-2 CMAP
+    block holding exactly `pairs`. Section order is kept; FINF and CMAP pointers are fixed up."""
+    secs, o = [], struct.unpack_from("<H", font, 0xC)[0]
+    while o + 8 <= len(font):
+        size = struct.unpack_from("<I", font, o + 4)[0]
+        secs.append([o, bytearray(font[o:o + size])])
+        o += size
+    cglp, cwdh, cmap = struct.unpack_from("<III", font, 0x20)
+    newoff, out = {}, bytearray(font[:secs[0][0]])
+    for old, b in secs:
+        if old + 8 == cglp:
+            gsz = struct.unpack_from("<H", b, 10)[0]
+            n = (len(b) - 0x10) // gsz
+            b = b[:0x10 + n * gsz] + bytes(extra * gsz)
+        elif old + 8 == cwdh:
+            first, last = struct.unpack_from("<HH", b, 8)
+            struct.pack_into("<H", b, 10, last + extra)
+            b = b[:0x10 + 3 * (last - first + 1)] + bytes(3 * extra)
+        elif b[:4] == b"PAMC" and struct.unpack_from("<H", b, 12)[0] == 2:
+            b = b[:0x16] + b"".join(struct.pack("<HH", c, g) for c, g in pairs)
+            struct.pack_into("<H", b, 0x14, len(pairs))
+        b += bytes(-len(b) % 4)
+        struct.pack_into("<I", b, 4, len(b))
+        newoff[old] = len(out)
+        out += b
+    fix = lambda p: newoff[p - 8] + 8 if p else 0
+    struct.pack_into("<III", out, 0x20, fix(cglp), fix(cwdh), fix(cmap))
+    p = fix(cmap)
+    while p:                                  # CMAP chain: next pointer at block data + 8
+        nxt = fix(struct.unpack_from("<I", out, p + 8)[0])
+        struct.pack_into("<I", out, p + 8, nxt)
+        p = nxt
+    struct.pack_into("<I", out, 8, len(out))
+    return out
+
+
 def patch_menu_font(font, needed, label):
-    """Rebuild a small per-screen font in place: keep glyphs for chars still needed, turn the
-    rest into the Latin chars the translated strings need. Same glyph count and file size."""
+    """Rebuild a small per-screen font: keep glyphs for chars still needed, turn the rest into
+    the Latin chars the translated strings need, appending glyphs when there are too few."""
     font = bytearray(font)
     cglp, cwdh, scan, n, codes, first = font_tables(font)
     cw_, ch_, gsz = font[cglp], font[cglp + 1], struct.unpack_from("<H", font, cglp + 2)[0]
     bpp, flags, baseline = font[cglp + 6], font[cglp + 7], struct.unpack_from("<b", font, cglp + 4)[0]
-    if not (bpp == 1 and flags in (0, 2, 6)):
+    if flags not in (0, 2, 6):
         print(f"    {label}: unexpected format (bpp={bpp}, flags={flags}), skipping")
         return None
     needed = {ord(c) for c in needed}
     missing = sorted(needed - codes.keys())
     free = sorted({g for c, g in codes.items() if c not in needed})
     if len(missing) > len(free):
-        print(f"  font {label}: needs {len(missing)} new glyphs, only {len(free)} free, skipping")
-        return None
+        extra = len(missing) - len(free)
+        nglyphs = (struct.unpack_from("<I", font, cglp - 4)[0] - 0x10) // gsz
+        free += range(nglyphs, nglyphs + extra)
+        holders = [(0xFFF0 + i, 0) for i in range(extra)]   # room for the extra CMAP pairs
+        font = grow_font(font, extra, sorted(codes.items()) + holders)
+        cglp, cwdh, scan, n, codes, first = font_tables(font)
+        for c, _ in holders:
+            del codes[c]
+        print(f"    {label}: grown by {extra} glyphs")
     # remap: drop codes whose glyphs we reuse, add the new codes
     reuse = free[:len(missing)]
     for c in [c for c, g in codes.items() if g in reuse]:
@@ -430,7 +478,7 @@ def patch_menu_font(font, needed, label):
         if ch.strip():
             d.text((0, base), ch, fill=255, font=ttf, anchor="ls")
         adv = MENU_SPACE_ADVANCE if not ch.strip() else max(2, round(ttf.getlength(ch)) )
-        up = [[1 if img.getpixel((x, y)) > 127 else 0 for x in range(up_w)] for y in range(up_h)]
+        up = [[(1 << bpp) - 1 if img.getpixel((x, y)) > 127 else 0 for x in range(up_w)] for y in range(up_h)]
         if flags == 0:
             rows = up
             gw = max([x + 1 for y in range(up_h) for x in range(up_w) if up[y][x]] or [1])
@@ -440,10 +488,7 @@ def patch_menu_font(font, needed, label):
         else:                                 # ROT_270 (other-hand orientation): rotate CCW
             rows = [[up[bx][ch_ - 1 - by] for bx in range(cw_)] for by in range(ch_)]
             gw = cw_
-        bits = "".join(str(v) for row in rows for v in row)
-        bits += "0" * (-len(bits) % 8)
-        font[cglp + 8 + g * gsz: cglp + 8 + (g + 1) * gsz] = bytes(
-            int(bits[i:i + 8], 2) for i in range(0, len(bits), 8))[:gsz]
+        font[cglp + 8 + g * gsz: cglp + 8 + (g + 1) * gsz] = pack_bitmap(rows, bpp, gsz)
         struct.pack_into("<bBB", font, cwdh + 8 + 3 * (g - first), 0, min(gw, 255), adv)
     print(f"    {label}: {len(missing)} new glyphs in {len(free)} free slots "
           f"(cell {cw_}x{ch_}, flags {flags})")
